@@ -19,7 +19,7 @@ Copiez ce modèle sous le nom `journal-ia-ETU` suivi de **votre** numéro, par e
 | N° | Heure | Outil et modèle | Demande (résumé en une phrase) | Réponse : gardée, modifiée ou rejetée | Vos modifications | Vérification faite (jeu d'essai, relecture) | Hash du commit |
 |---|---|---|---|---|---|---|---|
 | 0 | *(exemple)* 11h10 | Assistant X, modèle Y | Condition de chevauchement de deux périodes | Modifiée | `<=` remplacé par `<` après le tableau à la main | Tableau de l'énoncé : 4 cas sur 4 | `a1b2c3d` |
-| 1 | | | | | | | |
+| 1 | 18/12 | Claude Code (Claude Sonnet 5.5) | Aide à préparer le contrôle de disponibilité R2 et à corriger l'état Git des journaux | Gardée | Aucune pour l'instant | Relecture de l'état Git (`git status`, `git log`) ; essais de la classe à refaire et à noter | |
 | 2 | | | | | | | |
 | 3 | | | | | | | |
 
