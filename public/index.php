@@ -10,6 +10,8 @@ use Bungalows\Validateur;
 use Bungalows\Tarification;
 use Bungalows\Remises;
 use Bungalows\Dates;
+use Bungalows\Annulation;
+use Bungalows\ReservationSecurisee;
 
 Flight::set('flight.views.path', __DIR__ . '/../app/views');
 
@@ -102,5 +104,46 @@ Flight::route('POST /devis', function (): void {
         ],
     ]]);
 });
+
+Flight::route('POST /reserver', function (): void {
+    $saisie = demande();
+    $jour = jourDuFormulaire();
+    $service = new ReservationSecurisee(Base::ouvrir());
+    $resultat = $service->reserver($saisie, $jour);
+
+    if (isset($resultat['erreurs'])) {
+        page([
+            'saisie' => $saisie,
+            'resultat' => ['erreurs' => $resultat['erreurs']],
+        ]);
+        return;
+    }
+
+    page([
+        'saisie' => $saisie,
+        'message' => [
+            'type' => 'ok',
+            'texte' => 'Réservation confirmée (n° ' . $resultat['id']
+                . '). Acompte versé : '
+                . number_format($resultat['devis']['acompte'], 0, ',', ' ') . ' Ar.',
+        ],
+    ]);
+});
+
+Flight::route('POST /annuler/@id', function (string $id): void {
+    $jour = jourDuFormulaire();
+    $service = new Annulation(Base::ouvrir());
+    $resultat = $service->annuler((int) $id, $jour);
+
+    if (isset($resultat['erreur'])) {
+        page(['message' => ['type' => 'erreur', 'texte' => $resultat['erreur']]]);
+        return;
+    }
+    page(['message' => ['type' => 'ok', 'texte' => 'Annulation enregistrée. Pénalité : '
+        . number_format($resultat['penalite'], 0, ',', ' ') . ' Ar ; remboursement : '
+        . number_format($resultat['remboursement'], 0, ',', ' ') . ' Ar ; reste dû : '
+        . number_format($resultat['reste_du'], 0, ',', ' ') . ' Ar.']]);
+});
+
 
 Flight::start();

@@ -22,6 +22,7 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 086f4b3 | Début du niveau 2 |
 | 2 | 18/12 a 14:02 | 2 | Calcul des saisons et des prix par nuit (R5–R6) | `bd30a46` | Vanille : 4 fév. = 180 000 Ar, 5 fév. = 216 000 Ar, 16 juil. = 324 000 Ar | Prix calculés par nuit avec arrondi entier |
 | 3 |  | 2 | Réponses aux questions 3 et 4 sur les remises et la taxe (R9–R11) | À compléter après commit | Aucun nouvel essai indiqué | Explication ajoutée à `tp-etudiant.md` |
+| 4 |  | 3 | Réponses aux questions 5 à 7 et bonus ; complétion de `NOTES.md` | À compléter après commit | Pas de nouvel essai consigné | Réponses préparées à partir des règles et cas du TP ; vérifier les cas en application |
 
 ## Relectures croisées
 

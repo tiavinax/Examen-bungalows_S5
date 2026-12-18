@@ -23,6 +23,7 @@ Copiez ce modèle sous le nom `journal-ia-ETU` suivi de **votre** numéro, par e
 086f4b3 |
 | 2 | 18/12 a 14:02 | Codex 6 | Préparer le calcul des saisons et du prix par nuit | Modifiée | Code relu et adapté aux règles R5–R6 | Prix vérifiés : [tes cas réellement testés] | `bd30a46` |
 | 3 | 18/12 | Codex | Expliquer les questions 3 et 4 du niveau 2 sur les remises et la taxe | Gardée, puis ajoutée à `tp-etudiant.md` | Réponse reformulée dans le document | Vérification arithmétique : 2 000 × 2 adultes × 7 nuits = 28 000 Ar | À compléter après commit |
+| 4 | 18/12 | Codex | Rédiger les réponses du niveau 3 puis reporter les réponses et cas dans `NOTES.md` | Gardée et reformulée | Réponses ajoutées aux notes ; bogue de route décrit d'après l'erreur HTTP 500 rapportée | Relecture des seuils d'annulation et des calculs indiqués dans le TP ; essai applicatif du bogue à confirmer | À compléter après commit |
 
 ## Bilan personnel (trois à cinq lignes)
 

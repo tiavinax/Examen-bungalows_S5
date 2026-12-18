@@ -25,6 +25,9 @@ $s = $saisie;
   .ok { color: #2d6a00; } .erreur { color: #b00020; }
   .annulee { color: #888; text-decoration: line-through; }
   details summary { cursor: pointer; }
+  dialog { border: 0; border-radius: 8px; box-shadow: 0 8px 32px #0004; padding: 20px; }
+  dialog::backdrop { background: #0006; }
+  .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
 </style>
 </head>
 <body>
@@ -105,7 +108,7 @@ $s = $saisie;
         <td class="n"><?= $ar($r['net']) ?></td><td class="n"><?= $ar($r['verse']) ?></td>
         <td><?= $e($r['statut']) ?><?= $r['statut'] === 'ANNULEE' ? ' (pénalité ' . $ar($r['penalite']) . ', remb. ' . $ar($r['remboursement']) . ')' : '' ?></td>
         <td><?php if ($r['statut'] === 'CONFIRMEE'): ?>
-          <form method="post" action="/annuler/<?= $e($r['id']) ?>"><input type="hidden" name="jour" value="<?= $e($jour) ?>"><button>Annuler</button></form>
+          <form method="post" action="/annuler/<?= $e($r['id']) ?>" onsubmit="return demanderDateAnnulation(this)"><input type="hidden" name="jour" value="<?= $e($jour) ?>"><button>Annuler</button></form>
         <?php endif; ?></td>
       </tr>
     <?php endforeach; ?>
@@ -113,5 +116,41 @@ $s = $saisie;
   <p><small>Date du jour utilisée pour l'annulation : <?= $e($jour) ?> (modifiable dans le formulaire).</small></p>
 </section>
 </main>
+<dialog id="dialog-annulation">
+  <form id="formulaire-date-annulation" method="dialog">
+    <label>Date d’annulation
+      <input id="date-annulation" type="date" required>
+    </label>
+    <div class="dialog-actions">
+      <button type="button" onclick="fermerDateAnnulation()">Annuler</button>
+      <button class="vert" type="submit">Confirmer la date</button>
+    </div>
+  </form>
+</dialog>
+<script>
+let formulaireAnnulationEnCours = null;
+
+function demanderDateAnnulation(formulaire) {
+  formulaireAnnulationEnCours = formulaire;
+  document.getElementById('date-annulation').value = formulaire.elements.jour.value;
+  document.getElementById('dialog-annulation').showModal();
+  return false;
+}
+
+function fermerDateAnnulation() {
+  document.getElementById('dialog-annulation').close();
+  formulaireAnnulationEnCours = null;
+}
+
+document.getElementById('formulaire-date-annulation').addEventListener('submit', function (event) {
+  event.preventDefault();
+  const date = document.getElementById('date-annulation').value;
+  if (!formulaireAnnulationEnCours || !date) return;
+  formulaireAnnulationEnCours.elements.jour.value = date;
+  document.getElementById('dialog-annulation').close();
+  formulaireAnnulationEnCours.submit();
+  formulaireAnnulationEnCours = null;
+});
+</script>
 </body>
 </html>

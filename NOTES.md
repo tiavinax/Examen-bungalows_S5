@@ -13,7 +13,7 @@
 
 ## Architecture choisie
 
-`Base` ouvre SQLite et initialise les tables/données ; `Dates` lit et manipule les dates ; `Validateur` vérifie les dates, occupants et durée (R1, R3, R4) ; `Disponibilite` cherche les chevauchements avec réservations confirmées et fermetures (R2) ; `Tarification` calcule les coefficients saison/week-end, le prix par nuit et le séjour minimal (R5–R7) ; `Remises` calcule les remises, la taxe et l'acompte (R8–R12). Les classes du niveau 3 seront ajoutées quand elles seront créées.
+`Base` ouvre SQLite et initialise les tables/données ; `Dates` lit et manipule les dates ; `Validateur` vérifie les dates, occupants et durée (R1, R3, R4) ; `Disponibilite` cherche les chevauchements avec réservations confirmées et fermetures (R2) ; `Tarification` calcule les coefficients saison/week-end, le prix par nuit et le séjour minimal (R5–R7) ; `Remises` calcule les remises, la taxe et l'acompte (R8–R12) ; `ReservationSecurisee` valide, recalcule le devis et enregistre la réservation dans une transaction ; `Annulation` calcule la pénalité et met à jour le statut sans supprimer la ligne.
 
 ## Cas limites repérés (au moins 5)
 
@@ -27,12 +27,22 @@
 | 6 | R2 | Arrivée le jour du départ d'une réservation | Accepter : périodes `[arrivée, départ)` non chevauchantes | Ylang 16–18 janvier après le départ existant le 16 janvier |
 | 7 | R2 | Une nuit commune à deux séjours | Refuser car il existe un chevauchement | Ylang 13–15 janvier, face à la réservation du 10–14 janvier |
 | 8 | R2 | Séjour qui touche une fermeture à une borne | Nuits fermées bloquées ; départ au début et arrivée à la fin acceptés | Vanille 2–4 mars refusé ; 27 fév–1er mars et 8–10 mars acceptés |
+| 9 | R13, R14 | Annulation à la limite d'un palier, notamment 13 jours avant une arrivée haute saison | Hors haute saison : 13 jours = 30 % ; haute saison : 13 jours = 70 %, car les seuils sont doublés | Refaire les scénarios avec date d'annulation simulée : 14/13, 7/6, 2/1 jours hors saison et 28/27, 14/13, 4/3 jours en haute saison |
+| 10 | R13 | Acompte inférieur à la pénalité, puis supérieur | Remboursement et reste dû ne deviennent jamais négatifs ; calculer respectivement `max(0, versé − pénalité)` et `max(0, pénalité − versé)` | Vérifier les cas Rakoto et haute saison du tableau du TP |
+| 11 | R15 | Deux réservations concurrentes du même bungalow et de la même période | La transaction prend le verrou d'écriture avant le contrôle ; une seule réservation peut être confirmée | Exécuter `php concurrence.php` et vérifier le refus de la seconde réservation protégée |
 
 ## Table de décision de l'annulation
 
 | Jours avant l'arrivée | Hors haute saison | Haute saison |
 |---|---|---|
-| | | |
+| 14 jours ou plus | 0 % | — |
+| 28 jours ou plus | — | 0 % |
+| 7 à 13 jours | 30 % | — |
+| 14 à 27 jours | — | 30 % |
+| 2 à 6 jours | 70 % | — |
+| 4 à 13 jours | — | 70 % |
+| 0 ou 1 jour, ou arrivée dépassée | 100 % | — |
+| 0 à 3 jours, ou arrivée dépassée | — | 100 % |
 
 ## Tableau des périodes (niveau 1)
 
@@ -47,7 +57,14 @@
 
 1. Les périodes `[arrivée, départ)` se chevauchent si `arrivée1 < départ2 && arrivée2 < départ1`. Les comparaisons sont strictes, donc départ le jour de l'arrivée suivante = pas de conflit.
 2. Dans un hôtel, le client A libère sa chambre le matin du jour J ; après son départ et le ménage, le client B peut arriver le même jour. Le jour de départ n'est pas une nuit occupée par A.
+3. En C, la fidélité pourrait être applicable, mais elle ne se cumule pas avec la remise de longue durée : on retient seulement la plus forte (10 %). En E, une nuit est en haute saison, donc R9 rend la remise de fidélité non applicable ; R10 n'a pas à départager cette remise avec une autre.
+4. La taxe ne porte que sur les sept premières nuits : `2 000 Ar × 2 adultes × 7 nuits = 28 000 Ar`.
+5. Le 14 juillet est hors haute saison : 13 jours avant l'arrivée tombe dans le palier 7–13 jours, soit 30 %. Pour une arrivée le 15 juillet, haute saison, les seuils sont doublés ; 13 jours tombe dans le palier 4–13 jours, soit 70 %.
+6. Un `DELETE` ferait perdre l'historique de la réservation (client, bungalow, dates, net et acompte) ainsi que les informations de son annulation (date, pénalité et remboursement). Le statut `ANNULEE` conserve ces données tout en libérant le bungalow.
+7. Sans verrou, les deux clients peuvent chacun vérifier « libre » avant que l'un ou l'autre insère, puis tous deux insérer. `BEGIN IMMEDIATE` prend le verrou d'écriture avant le contrôle : la seconde transaction attend ou échoue ; après la première, elle relit la disponibilité et refuse le séjour.
+
+Question bonus : le déclencheur ne rend pas `BEGIN IMMEDIATE` inutile. Le déclencheur protège la base contre une insertion qui contourne l'application ; la transaction sérialise le contrôle de disponibilité et l'enregistrement faits par l'application. Ils fournissent deux protections complémentaires.
 
 ## Bogue le plus instructif
 
-À compléter après un bogue réellement rencontré : symptôme observé, cause, correctif appliqué et cas ayant confirmé le correctif. Ne pas présenter un exemple hypothétique comme un bogue vécu.
+Le bouton d'annulation envoyait l'identifiant de route comme chaîne alors que le callback exigeait un `int` sous `strict_types=1`, ce qui pouvait provoquer une erreur HTTP 500 avant l'appel au service. Le callback accepte maintenant une chaîne et la convertit en entier avant d'appeler `Annulation::annuler()`. À confirmer en cliquant sur Annuler et en vérifiant le résultat dans l'application.

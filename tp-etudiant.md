@@ -285,9 +285,24 @@ Autres essais :
 
 **Question 5.** Une arrivée le 14 juillet 2027 (saison moyenne) et une arrivée le 15 juillet 2027 (haute saison), annulées 13 jours avant, ont des pénalités différentes (30 % et 70 %). Pourquoi ?
 
+**Réponse.** La pénalité dépend de la saison de la nuit d'arrivée, pas de la saison du jour d'annulation. Le 14 juillet est hors haute saison : 13 jours avant se trouve dans le palier de 7 à 13 jours, donc la pénalité est de 30 %. Le 15 juillet est en haute saison : les seuils sont doublés ; 13 jours avant se trouve dans le palier haute saison de 4 à 13 jours, donc la pénalité est de 70 %.
+
 **Question 6.** Pourquoi supprimer la ligne (`DELETE`) serait une erreur pour la gérante ? Citez deux informations perdues.
 
+**Réponse.** Une suppression définitive ferait perdre l'historique de la réservation et la preuve qu'une annulation a eu lieu. La gérante perdrait notamment le séjour initial (client, bungalow, dates, montant net et acompte versé) ainsi que les données d'annulation (date, pénalité et remboursement). Le statut `ANNULEE` conserve ces informations tout en libérant le bungalow.
+
 **Question 7.** Entre « vérifier la disponibilité » et « insérer », deux clients peuvent se croiser. Dessinez la séquence d'événements qui produit une double réservation, puis expliquez en quoi `BEGIN IMMEDIATE` l'empêche.
+
+**Réponse.** Sans verrou, l'entrelacement peut être :
+
+```text
+Client A : vérifie → libre
+Client B : vérifie → libre
+Client A : insère la réservation
+Client B : insère la même période
+```
+
+Les deux vérifications ont lieu avant la première insertion ; chacune voit donc le bungalow libre. Avec SQLite, `BEGIN IMMEDIATE` prend le verrou d'écriture dès le début de la transaction. Une seconde transaction d'écriture ne peut pas faire sa vérification en parallèle : elle attend ou échoue selon le délai de verrouillage. Après le commit de A, B reprend et voit le bungalow occupé, puis annule sa transaction au lieu d'insérer un doublon.
 
 ---
 
