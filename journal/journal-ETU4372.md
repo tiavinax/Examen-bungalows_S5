@@ -22,6 +22,7 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 | 2 | 18/12 11h| 1 | Notes du niveau 1 (tableau des périodes, réponses 1 et 2) et journal IA | `2d55a81` | Aucun (pas de code) | |
 | 3 | 18/12 11h15| 1 | Contrôle de disponibilité R2 (`Disponibilite::estLibre`) | `e016329` | Ylang 14–16 refus, 13–15 refus, 16–18 libre ; Vanille 2–4 mars refus, 27 fév–1er mars libre, 8–10 mars libre ; réservation ignorée : OK | Une seule requête SQL avec paramètres liés |
 | 4 | 18/12 11h45| 1 | Route `POST /devis` (validation puis disponibilité) | `8468d97` | 15 cas du jeu d'essai du TP (capacité, adulte, dates, 30 nuits, passé, occupations, fermeture) conformes ; erreurs cumulées (0 adulte, 9 enfants, 31 nuits) : 3 messages | Date du jour simulée : 2026-12-18 ; essais faits avec `curl` sur une copie du projet |
+| 5 | 18/12 14h20| 2 | Remises, taxe et acompte R8–R12 (`Remises::calculer`) | `9de3452` | Cas A, B, C, D, D2, E, F, G, H du TP : sous-total, remise, net, taxe et acompte conformes (essais sur la classe seule, avec `Tarification` d'ETU3955) | Calcul de l'acompte du bloc fourni faux (10 fois trop grand), corrigé ; pas encore testé via la route `POST /devis` (intégration par ETU3955) |
 
 ## Relectures croisées
 
