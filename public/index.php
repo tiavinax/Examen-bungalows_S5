@@ -7,6 +7,9 @@ require __DIR__ . '/../vendor/autoload.php';
 use Bungalows\Base;
 use Bungalows\Disponibilite;
 use Bungalows\Validateur;
+use Bungalows\Tarification;
+use Bungalows\Remises;
+use Bungalows\Dates;
 
 Flight::set('flight.views.path', __DIR__ . '/../app/views');
 
@@ -63,40 +66,41 @@ Flight::route('POST /devis', function (): void {
     $db = Base::ouvrir();
     $saisie = demande();
     $jour = jourDuFormulaire();
-    $stmt = $db->prepare('SELECT capacite FROM bungalow WHERE id = :id');
+    $stmt = $db->prepare('SELECT capacite, prix_base FROM bungalow WHERE id = :id');
     $stmt->execute([':id' => $saisie['id_bungalow']]);
-    $capacite = $stmt->fetchColumn();
-
-    if ($capacite === false) {
-        page([
-            'saisie' => $saisie,
-            'resultat' => ['erreurs' => ['Bungalow inexistant.']],
-        ]);
+    $bungalow = $stmt->fetch();
+    if (!$bungalow) {
+        page(['saisie' => $saisie, 'resultat' => ['erreurs' => ['Bungalow inexistant.']]]);
         return;
     }
-
-    $saisie['capacite'] = (int) $capacite;
+    $saisie['capacite'] = (int) $bungalow['capacite'];
     $erreurs = Validateur::valider($saisie, $jour);
-
     if ($erreurs === []) {
-        $disponibilite = new Disponibilite($db);
-        if (!$disponibilite->estLibre(
-            $saisie['id_bungalow'],
-            $saisie['arrivee'],
-            $saisie['depart']
-        )) {
+        if (!(new Disponibilite($db))->estLibre($saisie['id_bungalow'], $saisie['arrivee'], $saisie['depart'])) {
             $erreurs[] = 'Le bungalow est déjà occupé sur cette période.';
         }
     }
-
-    page([
-        'saisie' => $saisie,
-        'resultat' => [
-            'erreurs' => $erreurs,
-            'lignes' => $erreurs === [] ? [['Résultat', 'Demande acceptable']] : [],
-            'reservable' => false,
+    if ($erreurs !== []) {
+        page(['saisie' => $saisie, 'resultat' => ['erreurs' => $erreurs]]);
+        return;
+    }
+    $nuits = Dates::nuits($saisie['arrivee'], $saisie['depart']);
+    $minimum = Tarification::verifierMinimum($saisie['arrivee'], $saisie['depart']);
+    if ($minimum !== []) {
+        page(['saisie' => $saisie, 'resultat' => ['erreurs' => $minimum]]);
+        return;
+    }
+    $detail = Tarification::decompte((int) $bungalow['prix_base'], $saisie['arrivee'], $saisie['depart']);
+    $prix = Remises::calculer($db, $saisie, $detail, $jour);
+    page(['saisie' => $saisie, 'resultat' => [
+        'erreurs' => [], 'detail' => $detail['detail'], 'reservable' => true,
+        'lignes' => [
+            ['Nombre de nuits', count($nuits)], ['Sous-total', $detail['sous_total']],
+            ['Remise ' . $prix['remise_type'] . ' (' . $prix['remise_pourcentage'] . '%)', -$prix['remise']],
+            ['Net', $prix['net']], ['Taxe de séjour (sur place)', $prix['taxe']],
+            ['Total', $prix['total']], ['Acompte', $prix['acompte']],
         ],
-    ]);
+    ]]);
 });
 
 Flight::start();
