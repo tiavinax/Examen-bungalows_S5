@@ -32,9 +32,9 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 
 | Niveau | Hash relu | Remarque faite à l'autre | Suite donnée (hash) |
 |---|---|---|---|
-| 1 | | | |
-| 2 | | | |
-| 3 | | | |
+| 1 | `d359d3d` (Validateur) | Logique conforme à R1, R3, R4. Tous les refus de date (format, passé, départ non après l'arrivée) donnent le même message « Dates invalides ou séjour incorrect » : un message par cause serait plus clair pour la gérante. | Aucune correction nécessaire |
+| 2 | `bd30a46` (Tarification) | Prix des nuits, saisons et séjour minimal conformes : les cas A à H du TP sont corrects avec cette classe. `coefficientNuit()` ne renvoie que le coefficient de saison, sans le week-end : son nom prête à confusion. | Aucune correction nécessaire |
+| 3 | `ccc9bd9` (Annulation) | Paliers de R13 et R14 conformes : les 3 essais Rakoto et les 4 essais haute saison du TP donnent les bons montants. Les refus (déjà annulée, séjour commencé, inconnue) et la nouvelle réservation après annulation fonctionnent. Le `UPDATE ... AND statut='CONFIRMEE'` évite une double annulation. Les `if` sur une ligne sans accolades se relisent difficilement. | Aucune correction nécessaire |
 
 ## Étiquettes de fin de niveau posées par moi
 
