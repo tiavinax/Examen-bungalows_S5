@@ -1,8 +1,8 @@
 # Journal d'usage de l'IA individuel
 
-**Nom et prénom :** NOM Prénom
-**Numéro étudiant :** ETU0000
-**Binôme avec :** NOM Prénom (ETU0000)
+**Nom et prénom :** LOVASOA Celina
+**Numéro étudiant :** ETU4372
+**Binôme avec :** TIAVINA Anjaranomena (ETU3955)
 
 ## Règle
 
