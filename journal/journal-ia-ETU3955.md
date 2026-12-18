@@ -19,9 +19,9 @@ Copiez ce modèle sous le nom `journal-ia-ETU` suivi de **votre** numéro, par e
 | N° | Heure | Outil et modèle | Demande (résumé en une phrase) | Réponse : gardée, modifiée ou rejetée | Vos modifications | Vérification faite (jeu d'essai, relecture) | Hash du commit |
 |---|---|---|---|---|---|---|---|
 | 0 | 11h10 | Assistant X, modèle Y | Condition de chevauchement de deux périodes | Modifiée | `<=` remplacé par `<` | Tableau de l'énoncé : 4 cas sur 4 |  |
-| 1 | 13:56 | Assistant IA | Préparer les étapes du niveau 2 et répartir les tâches | Modifiée | J'ai repris les consignes et les ai adaptées au projet | Relecture du plan avant de commencer | 
+| 1 | 13:56 | Codex 6 | Préparer les étapes du niveau 2 et répartir les tâches | Modifiée | J'ai repris les consignes et les ai adaptées au projet | Relecture du plan avant de commencer | 
 086f4b3 |
-| 2 | | | | | | | |
+| 2 | 18/12 a 14:02 | Codex 6 | Préparer le calcul des saisons et du prix par nuit | Modifiée | Code relu et adapté aux règles R5–R6 | Prix vérifiés : [tes cas réellement testés] | `bd30a46` |
 | 3 | | | | | | | |
 
 ## Bilan personnel (trois à cinq lignes)
