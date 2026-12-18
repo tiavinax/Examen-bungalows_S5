@@ -19,7 +19,7 @@ Copiez ce modèle sous le nom `journal-ia-ETU` suivi de **votre** numéro, par e
 | N° | Heure | Outil et modèle | Demande (résumé en une phrase) | Réponse : gardée, modifiée ou rejetée | Vos modifications | Vérification faite (jeu d'essai, relecture) | Hash du commit |
 |---|---|---|---|---|---|---|---|
 | 0 | 11h10 | Assistant X, modèle Y | Condition de chevauchement de deux périodes | Modifiée | `<=` remplacé par `<` | Tableau de l'énoncé : 4 cas sur 4 |  |
-| 1 | | | | | | | |
+| 1 | heure | Assistant IA | Préparer les étapes du niveau 2 et répartir les tâches | Modifiée | J'ai repris les consignes et les ai adaptées au projet | Relecture du plan avant de commencer | — |
 | 2 | | | | | | | |
 | 3 | | | | | | | |
 
