@@ -145,5 +145,19 @@ Flight::route('POST /annuler/@id', function (string $id): void {
         . number_format($resultat['reste_du'], 0, ',', ' ') . ' Ar.']]);
 });
 
+Flight::route('POST /prochaine-arrivee', function (): void {
+    $d = Flight::request()->data;
+    $idBungalow = (int) $d->id_bungalow;
+    $nuits = (int) $d->nuits;
+    $debut = (string) $d->debut;
+    if ($nuits < 1 || Dates::lire($debut) === null) {
+        page(['message' => ['type' => 'erreur', 'texte' => 'Indiquez un nombre de nuits d\'au moins 1 et une date de début valide.']]);
+        return;
+    }
+    $arrivee = (new Disponibilite(Base::ouvrir()))->prochaineArrivee($idBungalow, $nuits, $debut);
+    page(['message' => $arrivee === null
+        ? ['type' => 'erreur', 'texte' => 'Aucune arrivée libre pour ' . $nuits . ' nuit(s) dans l\'année qui suit le ' . $debut . '.']
+        : ['type' => 'ok', 'texte' => 'Première arrivée libre pour ' . $nuits . ' nuit(s) : ' . $arrivee . '.']]);
+});
 
 Flight::start();
