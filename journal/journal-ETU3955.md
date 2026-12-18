@@ -30,14 +30,14 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 
 | Niveau | Hash relu | Remarque faite à l'autre | Suite donnée (hash) |
 |---|---|---|---|
-| 1 | | | |
-| 2 | | | |
+| 1 | `e016329` | La disponibilité utilise bien des bornes strictes et ignore les réservations annulées ; j'ai rapproché les cas de borne de son journal de tests | Aucune correction demandée |
+| 2 | `9de3452` | Le calcul distingue fidélité non applicable en haute saison et remise écartée par non-cumul ; les exemples A à H sont consignés comme vérifiés dans le journal de Celina | Aucune correction demandée |
 | 3 | | | |
 
 ## Étiquettes de fin de niveau posées par moi
 
 | Niveau | Étiquette Git | Hash |
 |---|---|---|
-| 1 | `niveau-1` | |
-| 2 | `niveau-2` | |
-| 3 | `niveau-3` | |
+| 1 | `niveau-1` | `ef48f99` |
+| 2 | `niveau-2` | `efbca2a` |
+| 3 | `niveau-3` | `1bf82e7` |
